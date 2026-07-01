@@ -1,0 +1,18 @@
+# Vivado simulator outputs and temporary files
+*.jou
+*.log
+*.pb
+*.wdb
+.Xil/
+xsim.dir/
+xsim_dir/
+sim_jpeg/
+vivado_project/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local system files
+.DS_Store
+Thumbs.db

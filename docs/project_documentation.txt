@@ -1,0 +1,62 @@
+Project Architecture and Theory
+================================
+
+1. Architecture
+----------------
+The JPEG compression pipeline is a streaming architecture using AXI4-Stream interfaces (`tvalid`, `tready`, `tlast`).
+It consists of several pipelined modules:
+- Block Aligner: Buffers and aligns incoming 1D pixel streams into 8x8 block chunks, handling `tlast` padding.
+- 2D Discrete Cosine Transform (DCT): Transforms 8x8 spatial pixel data into frequency domain coefficients using a row-column decomposition. It uses a 1D DCT, writes to a Transpose RAM, and then performs a second 1D DCT on the columns.
+- Quantizer: Divides DCT coefficients by quantization factors to compress data and eliminate high-frequency components that are less perceptible to the human eye.
+- Zigzag Reorder: Reorders the 8x8 2D block into a 1D array, traversing diagonally to prioritize low-frequency coefficients and group zeros together.
+- Entropy Coder / Huffman Encoder: Encodes the quantized coefficients using run-length and Huffman coding to produce the final compressed byte stream.
+
+2. Mathematics & Equations
+---------------------------
+- Discrete Cosine Transform (DCT):
+  The forward 2D DCT for an 8x8 block is defined as:
+  F(u,v) = 1/4 * C(u) * C(v) * Sum_{x=0}^{7} Sum_{y=0}^{7} [ f(x,y) * cos((2x+1)u*PI/16) * cos((2y+1)v*PI/16) ]
+  Where:
+  C(u), C(v) = 1/sqrt(2) for u, v = 0
+  C(u), C(v) = 1 for u, v > 0
+  f(x,y) is the pixel value (typically level-shifted by -128)
+
+- Quantization:
+  F_Q(u,v) = Round( F(u,v) / Q(u,v) )
+  where Q(u,v) is the standard JPEG quantization table matrix entry.
+
+3. Constants & Formulas
+------------------------
+- Pi (PI) = 3.14159265
+- Hardware implementations typically use scaled integer versions of the cosine constants (e.g., multiplied by 2^N) to avoid floating-point arithmetic.
+- Quantization matrices (luminance/chrominance) are defined in `jpeg_pkg.sv`.
+- Standard JPEG Huffman tables for DC and AC coefficients are predefined in `jpeg_huffman_pkg.sv`.
+
+4. Required and Not Required Files (For Vivado Simulation)
+------------------------------------------------
+Required Files (RTL and Vivado Testbench):
+RTL Packages (Must be compiled first):
+- rtl/jpeg_pkg.sv
+- rtl/jpeg_huffman_pkg.sv
+
+Core RTL Modules:
+- rtl/block_aligner.sv
+- rtl/dct_1d_real.sv
+- rtl/dct_2d_real.sv
+- rtl/huffman_encoder.sv
+- rtl/quantizer.sv
+- rtl/transpose_ram_real.sv
+- rtl/zigzag_reorder.sv
+- rtl/jpeg_dut_top.sv
+
+Simulation Testbench:
+- tb/jpeg_tb.sv
+- tb/jpeg_image_tb.sv
+- tb/debug_tb.sv
+
+Not Required (For Behavioral Simulation):
+- docs/ directory (Contains documentation).
+- README.md, user_manual.md.
+- .log, .jou, .pb, .wdb files (These are generated Vivado output/log files).
+- vivado_project/ and sim_jpeg/ directories (These are generated project and simulation folders).
+
