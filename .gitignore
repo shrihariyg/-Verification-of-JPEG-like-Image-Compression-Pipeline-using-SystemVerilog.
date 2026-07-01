@@ -8,6 +8,7 @@ xsim.dir/
 xsim_dir/
 sim_jpeg/
 vivado_project/
+dfx_runtime.txt
 
 # Python cache
 __pycache__/

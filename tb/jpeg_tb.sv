@@ -96,7 +96,7 @@ module jpeg_tb;
         #200;
 
         // --- Test 6 : User Image File ---
-        test_user_image("G:\\Python\\JPEG\\data\\input_pixels.hex", "G:\\Python\\JPEG\\data\\output_bits.hex");
+        test_user_image("../../../../../data/input_pixels.hex", "../../../../../data/output_bits.hex");
 
         end_time = $time;
 
